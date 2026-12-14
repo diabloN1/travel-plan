@@ -13,6 +13,8 @@ export const roleGuard =
     const toast = inject(ZardSonnerService);
 
     if (!authService.isAuthenticated()) {
+      authService.logout();
+      toast.error('Access denied.');
       return router.createUrlTree(['/auth']);
     }
 
