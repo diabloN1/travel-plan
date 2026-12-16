@@ -1,0 +1,17 @@
+- name: Deploy databases
+  hosts: local
+  become: false
+
+  tasks:
+    - name: Check Docker connection
+      community.docker.docker_host_info:
+
+    - name: Deploy databases
+      community.docker.docker_compose_v2:
+        project_src: ../../databases
+        files:
+          - docker-compose.yml
+        state: present
+        pull: always
+        wait: true
+        wait_timeout: 120

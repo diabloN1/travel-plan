@@ -1,0 +1,17 @@
+- name: Stop and remove databases
+  hosts: local
+  become: false
+  gather_facts: false
+
+  vars:
+    remove_db_volumes: false
+
+  tasks:
+    - name: Stop and remove database containers
+      community.docker.docker_compose_v2:
+        project_src: "../../databases"
+        files:
+          - docker-compose.yml
+        state: absent
+        remove_orphans: true
+        remove_volumes: "{{ remove_db_volumes | bool }}"
