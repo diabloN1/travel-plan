@@ -1,17 +1,119 @@
-- name: Deploy databases
+- name: Reconcile and deploy databases and object storage
   hosts: local
   become: false
+  gather_facts: false
+
+  vars:
+    project_root: "{{ playbook_dir }}/../../.."
+    shared_env_file: "{{ project_root }}/.env"
 
   tasks:
-    - name: Check Docker connection
-      community.docker.docker_host_info:
+    - name: Verify the shared environment file exists
+      ansible.builtin.stat:
+        path: "{{ shared_env_file }}"
+      register: shared_env_stat
 
-    - name: Deploy databases
+    - name: Require the shared environment file
+      ansible.builtin.assert:
+        that:
+          - shared_env_stat.stat.exists
+          - shared_env_stat.stat.isreg
+        fail_msg: "Expected the project root .env file at {{ shared_env_file }}"
+
+    - name: Read the shared environment file
+      ansible.builtin.slurp:
+        src: "{{ shared_env_file }}"
+      register: shared_env_raw
+      no_log: true
+
+    - name: Extract Media DB and MinIO credentials
+      ansible.builtin.set_fact:
+        shared_env_text: "{{ shared_env_raw.content | b64decode }}"
+        current_media_db_password: "{{ (shared_env_raw.content | b64decode | regex_findall('(?m)^MEDIA_DB_PASSWORD=(.*)$') | first | default('')) | trim }}"
+        current_minio_access_key: "{{ (shared_env_raw.content | b64decode | regex_findall('(?m)^MINIO_ACCESS_KEY=(.*)$') | first | default('')) | trim }}"
+        current_minio_secret_key: "{{ (shared_env_raw.content | b64decode | regex_findall('(?m)^MINIO_SECRET_KEY=(.*)$') | first | default('')) | trim }}"
+      no_log: true
+
+    - name: Choose stable Media DB and MinIO credentials
+      ansible.builtin.set_fact:
+        media_db_password_effective: "{{ lookup('ansible.builtin.password', '/dev/null length=48 chars=ascii_letters,digits') if current_media_db_password in ['', 'your_postgres_password', 'YOUR_STRONG_PASSWORD', 'change_me_to_a_strong_password'] else current_media_db_password }}"
+        minio_access_key_effective: "{{ 'travelplanminio' if current_minio_access_key in ['', 'your_minio_application_access_key', 'change_me_minio_access_key'] else current_minio_access_key }}"
+        minio_secret_key_effective: "{{ lookup('ansible.builtin.password', '/dev/null length=48 chars=ascii_letters,digits') if current_minio_secret_key in ['', 'your_minio_application_secret_key', 'change_me_minio_secret_key'] else current_minio_secret_key }}"
+      no_log: true
+
+    - name: Set the Media DB username in the shared environment
+      ansible.builtin.lineinfile:
+        path: "{{ shared_env_file }}"
+        regexp: '^MEDIA_DB_USERNAME='
+        line: 'MEDIA_DB_USERNAME=media_service'
+        create: false
+      no_log: true
+
+    - name: Set the Media DB password in the shared environment
+      ansible.builtin.lineinfile:
+        path: "{{ shared_env_file }}"
+        regexp: '^MEDIA_DB_PASSWORD='
+        line: "MEDIA_DB_PASSWORD={{ media_db_password_effective }}"
+        create: false
+      no_log: true
+
+    - name: Set MinIO root username in the shared environment
+      ansible.builtin.lineinfile:
+        path: "{{ shared_env_file }}"
+        regexp: '^MINIO_ACCESS_KEY='
+        line: "MINIO_ACCESS_KEY={{ minio_access_key_effective }}"
+        create: false
+      no_log: true
+
+    - name: Set MinIO root password in the shared environment
+      ansible.builtin.lineinfile:
+        path: "{{ shared_env_file }}"
+        regexp: '^MINIO_SECRET_KEY='
+        line: "MINIO_SECRET_KEY={{ minio_secret_key_effective }}"
+        create: false
+      no_log: true
+
+    - name: Ensure the shared Docker network exists
+      community.docker.docker_network:
+        name: travel-internal-network
+        state: present
+
+    - name: Deploy PostgreSQL, Neo4j, pgAdmin, and MinIO
       community.docker.docker_compose_v2:
-        project_src: ../../databases
+        project_src: "{{ project_root }}/Infra/databases"
         files:
           - docker-compose.yml
+        env_files:
+          - ../../.env
         state: present
-        pull: always
+        pull: missing
+        build: policy
         wait: true
-        wait_timeout: 120
+        wait_timeout: 180
+
+    - name: Wait for MinIO readiness
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9000/minio/health/live
+        method: GET
+        status_code: 200
+      register: minio_health
+      retries: 30
+      delay: 2
+      until: minio_health.status == 200
+
+    - name: Reconcile Media Service PostgreSQL role and database
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - travel-plan-postgres
+          - sh
+          - -lc
+          - >-
+            psql --username "$POSTGRES_USER" --dbname postgres
+            --set=ON_ERROR_STOP=1
+            --set=media_db_user="$MEDIA_DB_USERNAME"
+            --set=media_db_password="$MEDIA_DB_PASSWORD"
+            --file=/opt/travel-plan/scripts/ensure-media-database.sql
+      changed_when: false
+      no_log: true

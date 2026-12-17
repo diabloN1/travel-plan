@@ -1,17 +1,20 @@
-- name: Stop and remove databases
+- name: Stop infrastructure without deleting persistent data by default
   hosts: local
   become: false
   gather_facts: false
 
   vars:
+    project_root: "{{ playbook_dir }}/../../.."
     remove_db_volumes: false
 
   tasks:
-    - name: Stop and remove database containers
+    - name: Stop and remove infrastructure containers
       community.docker.docker_compose_v2:
-        project_src: "../../databases"
+        project_src: "{{ project_root }}/Infra/databases"
         files:
           - docker-compose.yml
+        env_files:
+          - ../../.env
         state: absent
         remove_orphans: true
         remove_volumes: "{{ remove_db_volumes | bool }}"
