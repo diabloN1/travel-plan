@@ -37,6 +37,7 @@ public class UserResponse {
         this.lastName = user.getLastName();
         this.email = user.getEmail();
         this.role = user.getRole();
+        this.avatarUrl = user.getProfileUrl();
         this.createdAt = user.getCreatedAt();
     }
 }
