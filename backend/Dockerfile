@@ -6,7 +6,7 @@ COPY . .
 
 ARG SERVICE
 
-RUN test -n "$SERVICE" \ 
+RUN test -n "$SERVICE" \
         && mvn -B -pl "$SERVICE" -am -DskipTests package
 
 
