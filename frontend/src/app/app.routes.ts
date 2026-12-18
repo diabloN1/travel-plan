@@ -1,9 +1,16 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/guard/role.guard';
+import { guestGuard } from './core/guard/guest.guard';
 
 export const routes: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./feature/home/home.component').then((m) => m.HomeComponent),
+  },
+  {
     path: 'auth',
+    canActivate: [guestGuard],
     loadComponent: () => import('./feature/auth/auth.component').then((m) => m.AuthComponent),
   },
   {
