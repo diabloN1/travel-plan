@@ -2,6 +2,7 @@ package com.letstravel.travel.controller;
 
 import com.letstravel.travel.dto.request.DestinationRequest;
 import com.letstravel.travel.dto.response.DestinationResponse;
+import com.letstravel.travel.client.MediaClient;
 import com.letstravel.travel.service.DestinationService;
 
 import jakarta.validation.Valid;
@@ -18,6 +19,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
 
 import java.util.UUID;
 
@@ -68,6 +71,36 @@ public class DestinationController {
                         @AuthenticationPrincipal Jwt jwt) {
                 return ResponseEntity.ok(
                                 destinationService.update(id, request, jwt));
+        }
+
+
+        @PostMapping(value = "/{id}/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+        public ResponseEntity<MediaClient.MediaResponse> uploadMedia(
+                        @PathVariable UUID id,
+                        @RequestPart("file") MultipartFile file,
+                        @AuthenticationPrincipal Jwt jwt) {
+                return ResponseEntity.status(HttpStatus.CREATED)
+                                .body(destinationService.uploadMedia(id, file, jwt));
+        }
+
+        @GetMapping("/{id}/media")
+        @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+        public ResponseEntity<Page<MediaClient.MediaResponse>> getMedia(
+                        @PathVariable UUID id,
+                        @PageableDefault(size = 20, sort = "createdAt") Pageable pageable,
+                        @AuthenticationPrincipal Jwt jwt) {
+                return ResponseEntity.ok(destinationService.getMedia(id, pageable, jwt));
+        }
+
+        @DeleteMapping("/{id}/media/{mediaId}")
+        @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+        public ResponseEntity<Void> deleteMedia(
+                        @PathVariable UUID id,
+                        @PathVariable UUID mediaId,
+                        @AuthenticationPrincipal Jwt jwt) {
+                destinationService.deleteMedia(id, mediaId, jwt);
+                return ResponseEntity.noContent().build();
         }
 
         @DeleteMapping("/{id}")

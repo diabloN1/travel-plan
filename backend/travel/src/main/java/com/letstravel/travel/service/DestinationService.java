@@ -2,6 +2,8 @@ package com.letstravel.travel.service;
 
 import com.letstravel.travel.dto.request.DestinationRequest;
 import com.letstravel.travel.dto.response.DestinationResponse;
+import com.letstravel.travel.client.MediaClient;
+import org.springframework.web.multipart.MultipartFile;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,4 +22,10 @@ public interface DestinationService {
     DestinationResponse update(UUID id, DestinationRequest request, Jwt jwt);
 
     void delete(UUID id, Jwt jwt);
+
+    MediaClient.MediaResponse uploadMedia(UUID destinationId, MultipartFile file, Jwt jwt);
+
+    Page<MediaClient.MediaResponse> getMedia(UUID destinationId, Pageable pageable, Jwt jwt);
+
+    void deleteMedia(UUID destinationId, UUID mediaId, Jwt jwt);
 }
