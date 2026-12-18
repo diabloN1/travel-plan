@@ -1,0 +1,222 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5 p-5 sm:p-6">
+  <!-- MAP -->
+  <div class="space-y-3">
+    <div>
+      <h3 class="text-sm font-semibold text-foreground">Destination location</h3>
+
+      <p class="mt-1 text-xs text-muted-foreground">
+        Search for a place or select its location directly on the map.
+      </p>
+    </div>
+
+    <app-map-picker
+      [latitude]="form.controls.latitude.value"
+      [longitude]="form.controls.longitude.value"
+      (locationSelected)="onLocationSelected($event)"
+    />
+  </div>
+
+  <!-- NAME -->
+  <div>
+    <label class="mb-2 block text-sm font-medium text-foreground"> Destination name * </label>
+
+    <input
+      z-input
+      formControlName="name"
+      placeholder="e.g. Marrakech Desert Experience"
+      class="w-full"
+    />
+
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p class="mt-1.5 text-xs text-destructive">
+        A destination name is required (maximum 150 characters).
+      </p>
+    }
+  </div>
+
+  <!-- LOCATION -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <label class="mb-2 block text-sm font-medium text-foreground"> Country </label>
+
+      <input z-input formControlName="country" placeholder="Morocco" class="w-full" />
+    </div>
+
+    <div>
+      <label class="mb-2 block text-sm font-medium text-foreground"> City </label>
+
+      <input z-input formControlName="city" placeholder="Marrakech" class="w-full" />
+    </div>
+  </div>
+
+  <!-- DESCRIPTION -->
+  <div>
+    <label class="mb-2 block text-sm font-medium text-foreground"> Description </label>
+
+    <textarea
+      z-textarea
+      formControlName="description"
+      rows="4"
+      placeholder="Describe this destination..."
+      class="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    ></textarea>
+  </div>
+
+  <!-- CATEGORY -->
+  <div>
+    <label for="destination-type" class="mb-2 block text-sm font-medium text-foreground">
+      Destination category *
+    </label>
+
+    <z-select
+      id="destination-type"
+      formControlName="type"
+      zPlaceholder="Select a category"
+      class="w-full"
+      [zInvalid]="form.controls.type.touched && form.controls.type.invalid"
+    >
+      <z-select-group>
+        <z-select-item zValue="ACTIVITIES">Activities</z-select-item>
+        <z-select-item zValue="ACCOMODATION">Accommodation</z-select-item>
+        <z-select-item zValue="OTHER">Other</z-select-item>
+      </z-select-group>
+    </z-select>
+
+    @if (form.controls.type.touched && form.controls.type.invalid) {
+      <p class="mt-1.5 text-xs text-destructive">Please select a destination category.</p>
+    }
+  </div>
+
+  <!-- ACTIVITIES -->
+  <div class="space-y-4 border-t border-border pt-5" formArrayName="activities">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h3 class="text-sm font-semibold text-foreground">Activities</h3>
+
+        <p class="mt-1 text-xs text-muted-foreground">
+          Add activities available at this destination.
+        </p>
+      </div>
+
+      <span class="shrink-0 text-xs text-muted-foreground">
+        {{ activities.length }}/{{ MAX_ACTIVITIES }}
+      </span>
+    </div>
+
+    @for (activity of activities.controls; track activity; let i = $index) {
+      <div [formGroupName]="i" class="space-y-3 rounded-lg border border-border bg-muted/20 p-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-medium text-foreground">Activity {{ i + 1 }}</h4>
+
+          <button
+            z-button
+            zType="ghost"
+            type="button"
+            class="text-destructive hover:text-destructive"
+            (click)="removeActivity(i)"
+          >
+            <ng-icon name="lucideTrash" size="16" />
+          </button>
+        </div>
+
+        <!-- ACTIVITY TITLE -->
+        <div>
+          <label class="mb-2 block text-sm font-medium text-foreground"> Activity name * </label>
+
+          <input
+            z-input
+            class="w-full"
+            formControlName="title"
+            placeholder="e.g. Camel Riding"
+            maxlength="100"
+          />
+
+          @if (activity.get('title')?.touched && activity.get('title')?.invalid) {
+            <p class="mt-1.5 text-xs text-destructive">
+              Activity name is required (maximum 100 characters).
+            </p>
+          }
+        </div>
+
+        <!-- ACTIVITY DESCRIPTION -->
+        <div>
+          <label class="mb-2 block text-sm font-medium text-foreground"> Description </label>
+
+          <textarea
+            z-textarea
+            formControlName="description"
+            rows="2"
+            placeholder="Describe this activity..."
+            maxlength="1000"
+            class="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          ></textarea>
+        </div>
+      </div>
+    }
+
+    @if (activities.length === 0) {
+      <div
+        class="flex flex-col items-center justify-center rounded-lg border border-dashed border-border px-4 py-8 text-center"
+      >
+        <p class="text-sm font-medium text-foreground">No activities added</p>
+
+        <p class="mt-1 text-xs text-muted-foreground">
+          Add activities to let travelers know what's available.
+        </p>
+      </div>
+    }
+
+    <button
+      z-button
+      zType="outline"
+      type="button"
+      class="w-full"
+      [disabled]="activities.length >= MAX_ACTIVITIES"
+      (click)="addActivity()"
+    >
+      + Add activity
+    </button>
+  </div>
+
+  <!-- COORDINATES -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <label class="mb-2 block text-sm font-medium text-foreground"> Latitude </label>
+
+      <input
+        z-input
+        type="number"
+        step="any"
+        formControlName="latitude"
+        placeholder="31.6295"
+        class="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-2 block text-sm font-medium text-foreground"> Longitude </label>
+
+      <input
+        z-input
+        type="number"
+        step="any"
+        formControlName="longitude"
+        placeholder="-7.9811"
+        class="w-full"
+      />
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="flex flex-col-reverse justify-end gap-3 border-t border-border pt-5 sm:flex-row">
+    <button z-button zType="outline" type="button" (click)="cancel.emit()">Cancel</button>
+
+    <button z-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        Saving...
+      } @else {
+        {{ destination() ? 'Save changes' : 'Create destination' }}
+      }
+    </button>
+  </div>
+</form>
