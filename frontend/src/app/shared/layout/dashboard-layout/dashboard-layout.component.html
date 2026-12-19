@@ -1,18 +1,22 @@
 @if (currentUser(); as user) {
   <z-sidebar-provider zDefaultOpen="true" class="min-h-screen bg-background">
-    <z-sidebar zCollapsible="icon" class="border-r">
+    <z-sidebar zCollapsible="icon">
       <!-- SIDEBAR HEADER -->
       <div z-sidebar-header>
         <ul z-sidebar-menu>
           <li z-sidebar-menu-item>
-            <div class="flex items-center gap-3 px-2 py-2">
+            <div
+              class="flex items-center gap-3 rounded-lg px-2 py-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+            >
               <div
-                class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground"
+                class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:rounded-lg"
               >
                 LT
               </div>
 
-              <div class="grid min-w-0 flex-1 text-left text-sm leading-tight">
+              <div
+                class="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden"
+              >
                 <span class="truncate font-semibold"> Let's Travel </span>
 
                 <span class="truncate text-xs text-muted-foreground">
@@ -46,10 +50,13 @@
                       }"
                       [zActive]="activeRoute.isActive"
                       [zTooltip]="item.title"
+                      class="group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
                     >
-                      <ng-icon [name]="item.icon" />
+                      <ng-icon [name]="item.icon" class="size-4 shrink-0" />
 
-                      <span>{{ item.title }}</span>
+                      <span class="group-data-[collapsible=icon]:hidden">
+                        {{ item.title }}
+                      </span>
                     </a>
 
                     @if (item.badge !== undefined) {
@@ -72,16 +79,22 @@
       <div z-sidebar-footer>
         <ul z-sidebar-menu>
           <li z-sidebar-menu-item>
-            <div class="flex items-center gap-3 rounded-lg p-2">
+            <div
+              class="flex items-center gap-3 rounded-lg p-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:p-0"
+            >
+              <!-- USER AVATAR -->
               <div
-                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary group-data-[collapsible=icon]:hidden"
               >
                 U
               </div>
 
-              <div class="grid min-w-0 flex-1 text-left text-sm leading-tight">
+              <!-- USER INFORMATION -->
+              <div
+                class="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden"
+              >
                 <span class="truncate font-semibold">
-                  {{ user.firstName + " " + user.lastName }}
+                  {{ user.firstName + ' ' + user.lastName }}
                 </span>
 
                 <span class="truncate text-xs text-muted-foreground">
@@ -89,15 +102,16 @@
                 </span>
               </div>
 
+              <!-- LOGOUT BUTTON -->
               <button
                 type="button"
                 z-sidebar-menu-button
                 zTooltip="Log out"
-                class="size-8"
+                class="size-8 shrink-0 justify-center p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 aria-label="Log out"
                 (click)="logout.emit()"
               >
-                <ng-icon name="lucideLogOut" />
+                <ng-icon name="lucideLogOut" class="size-4 shrink-0" />
               </button>
             </div>
           </li>
@@ -105,7 +119,7 @@
       </div>
 
       <!-- COLLAPSE RAIL -->
-      <button z-sidebar-rail aria-label="Toggle sidebar"></button>
+      <button type="button" z-sidebar-rail aria-label="Toggle sidebar"></button>
     </z-sidebar>
 
     <!-- MAIN CONTENT -->
@@ -114,9 +128,14 @@
       <header
         class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-border bg-background/95 px-5 backdrop-blur sm:px-8"
       >
-        <button z-sidebar-trigger class="-ml-2" aria-label="Toggle sidebar"></button>
+        <button
+          type="button"
+          z-sidebar-trigger
+          class="-ml-2 shrink-0"
+          aria-label="Toggle sidebar"
+        ></button>
 
-        <div class="h-5 w-px bg-border"></div>
+        <div class="h-5 w-px shrink-0 bg-border"></div>
 
         <div class="min-w-0 flex-1">
           <h1 class="truncate text-lg font-bold tracking-tight">
@@ -130,19 +149,20 @@
           }
         </div>
 
-        <div class="hidden items-center gap-3 sm:flex">
-          <div class="text-right">
-            <p class="text-sm font-semibold">
-              {{ user.firstName + " " + user.lastName }}
+        <!-- HEADER USER INFORMATION -->
+        <div class="hidden min-w-0 items-center gap-3 sm:flex">
+          <div class="min-w-0 text-right">
+            <p class="truncate text-sm font-semibold">
+              {{ user.firstName + ' ' + user.lastName }}
             </p>
 
-            <p class="text-xs text-muted-foreground">
+            <p class="truncate text-xs text-muted-foreground">
               {{ user.role }}
             </p>
           </div>
 
           <div
-            class="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
           >
             U
           </div>
@@ -150,7 +170,7 @@
       </header>
 
       <!-- PROJECTED DASHBOARD CONTENT -->
-      <div class="mx-auto w-full max-w-[1600px] p-5 sm:p-8 lg:p-10 bg-background">
+      <div class="mx-auto w-full max-w-[1600px] bg-background p-5 sm:p-8 lg:p-10">
         <ng-content />
       </div>
     </main>
