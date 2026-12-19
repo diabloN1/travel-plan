@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 import com.letstravel.user.dto.UserResponse;
 import com.letstravel.user.dto.UpdateAvatarRequest;
+import com.letstravel.user.dto.UpdateProfileRequest;
 import com.letstravel.user.service.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -38,11 +39,20 @@ public class UserController {
     @PatchMapping("/me/avatar")
     @PreAuthorize("isAuthenticated()")
     public UserResponse updateAvatar(@Valid @RequestBody UpdateAvatarRequest request,
-                                     @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt) {
         return userService.updateAvatar(getCurrentId(jwt), request.mediaId());
     }
 
     private UUID getCurrentId(Jwt jwt) {
         return UUID.fromString(jwt.getSubject());
+    }
+
+    @PatchMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public UserResponse updateProfile(
+            @Valid @RequestBody UpdateProfileRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return userService.updateProfile(getCurrentId(jwt), request);
     }
 }

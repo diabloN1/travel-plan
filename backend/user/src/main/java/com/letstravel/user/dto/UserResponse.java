@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.letstravel.user.entity.Role;
 import com.letstravel.user.entity.User;
+import com.letstravel.user.entity.UserStatus;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -31,6 +32,8 @@ public class UserResponse {
 
     private LocalDateTime createdAt;
 
+    private UserStatus status;
+
     public UserResponse(User user) {
         this.id = user.getId();
         this.firstName = user.getFirstName();
@@ -39,5 +42,6 @@ public class UserResponse {
         this.role = user.getRole();
         this.avatarUrl = user.getProfileUrl();
         this.createdAt = user.getCreatedAt();
+        this.status = user.getStatus();
     }
 }

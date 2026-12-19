@@ -10,6 +10,7 @@ import com.letstravel.user.client.MediaClient;
 import com.letstravel.user.entity.User;
 import com.letstravel.user.repository.UserRepository;
 import com.letstravel.user.service.UserService;
+import com.letstravel.user.dto.UpdateProfileRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -41,5 +42,17 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("No user found with this id!"));
         return new UserResponse(user);
+    }
+
+    @Override
+    public UserResponse updateProfile(UUID userId, UpdateProfileRequest request) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("No user found with this id!"));
+
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
+
+        return new UserResponse(userRepository.save(user));
     }
 }
