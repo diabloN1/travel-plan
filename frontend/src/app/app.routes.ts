@@ -30,6 +30,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('./feature/manager/profile/manager-profile.component').then(
+            (m) => m.ManagerProfileComponent,
+          ),
+      },
+      {
         path: 'destinations',
         loadComponent: () =>
           import('./feature/manager/destinations/manager-destinations.component').then(

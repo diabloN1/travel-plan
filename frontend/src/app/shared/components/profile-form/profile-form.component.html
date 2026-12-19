@@ -1,0 +1,35 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="space-y-2">
+      <label for="profile-first-name" class="text-sm font-medium">First name</label>
+      <input
+        z-input
+        id="profile-first-name"
+        formControlName="firstName"
+        autocomplete="given-name"
+      />
+      @if (
+        form.controls.firstName.touched &&
+        (form.controls.firstName.invalid || form.controls.firstName.value.trim().length < 3)
+      ) {
+        <p class="text-sm text-destructive">Enter 3–25 non-blank characters.</p>
+      }
+    </div>
+    <div class="space-y-2">
+      <label for="profile-last-name" class="text-sm font-medium">Last name</label>
+      <input z-input id="profile-last-name" formControlName="lastName" autocomplete="family-name" />
+      @if (
+        form.controls.lastName.touched &&
+        (form.controls.lastName.invalid || form.controls.lastName.value.trim().length < 3)
+      ) {
+        <p class="text-sm text-destructive">Enter 3–25 non-blank characters.</p>
+      }
+    </div>
+  </div>
+  <div class="space-y-2">
+    <label for="profile-email" class="text-sm font-medium">Email</label>
+    <input z-input id="profile-email" [value]="user().email" readonly />
+    <p class="text-xs text-muted-foreground">Email cannot be changed here.</p>
+  </div>
+  <button z-button type="submit" [zLoading]="saving()" [zDisabled]="saving()">Save changes</button>
+</form>

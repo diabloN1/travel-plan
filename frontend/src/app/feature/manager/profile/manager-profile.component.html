@@ -1,0 +1,38 @@
+<app-dashboard-layout
+  appDescription="Manager Portal"
+  pageTitle="My Profile"
+  pageDescription="Manage your account details"
+  [navigation]="navigation"
+  (logout)="logout()"
+>
+  @if (user(); as current) {
+    <div class="mx-auto max-w-4xl space-y-6">
+      <section class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-foreground">Profile picture</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Update your account photo.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-4">
+          <div class="flex size-20 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary">
+            @if (current.avatarUrl) {
+              <img [src]="current.avatarUrl" alt="Profile picture" class="size-full object-cover" />
+            } @else {
+              <ng-icon name="lucideUserRound" class="size-9" />
+            }
+          </div>
+          <input #avatarInput type="file" accept="image/*" class="hidden" (change)="selectAvatar($event)" />
+          <button z-button type="button" zType="outline" [zLoading]="uploading()"
+            [zDisabled]="uploading() || saving()" (click)="avatarInput.click()">
+            <ng-icon name="lucideCamera" class="size-4" />
+            Change picture
+          </button>
+        </div>
+      </section>
+      <section class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-foreground">Personal information</h2>
+        <p class="mb-6 mt-1 text-sm text-muted-foreground">Edit your profile details.</p>
+        <app-profile-form [user]="current" [saving]="saving() || uploading()" (save)="saveProfile($event)" />
+      </section>
+    </div>
+  } @else if (loadFailed()) {
+    <p class="text-sm text-destructive">Unable to load your profile. Please refresh the page.</p>
+  }
+</app-dashboard-layout>
