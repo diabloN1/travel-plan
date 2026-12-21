@@ -1,0 +1,311 @@
+<div class="min-h-screen overflow-hidden bg-background text-foreground">
+  <header class="relative z-20 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+    <nav
+      class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10"
+      aria-label="Main navigation"
+    >
+      <a routerLink="/" class="group flex items-center gap-3" aria-label="Let's Travel home">
+        <span
+          class="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-bold tracking-tight text-primary-foreground shadow-sm transition-transform group-hover:-rotate-6"
+          >LT</span
+        >
+        <span class="flex flex-col leading-tight">
+          <span class="text-base font-bold tracking-tight">Let's Travel</span>
+          <span
+            class="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-muted-foreground"
+            >Go beyond the usual</span
+          >
+        </span>
+      </a>
+
+      <div class="hidden items-center gap-9 md:flex">
+        <a
+          href="#destinations"
+          class="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+          >Destinations</a
+        >
+        <a
+          href="#why-us"
+          class="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+          >Why Let's Travel</a
+        >
+        <a
+          href="#for-everyone"
+          class="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+          >For everyone</a
+        >
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        @if (isAuthenticated()) {
+          <a z-button zType="outline" routerLink="/" class="hidden sm:inline-flex">Explore</a>
+          <a z-button [routerLink]="accountAction()" class="gap-2">
+            {{ accountActionLabel() }}
+            <ng-icon name="lucideArrowUpRight" class="size-4" />
+          </a>
+        } @else {
+          <a z-button zType="ghost" routerLink="/auth" class="hidden sm:inline-flex">Sign in</a>
+          <a z-button routerLink="/auth" class="gap-2">
+            Get started
+            <ng-icon name="lucideArrowUpRight" class="size-4" />
+          </a>
+        }
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="relative isolate min-h-[650px] overflow-hidden bg-slate-950 sm:min-h-[700px]">
+      <img
+        src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=2400&q=90"
+        alt="Aerial view of a dramatic coastline and blue ocean"
+        fetchpriority="high"
+        class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+      />
+      <div
+        class="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/10"
+      ></div>
+      <div
+        class="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/15"
+      ></div>
+
+      <div
+        class="mx-auto flex min-h-[650px] max-w-7xl items-center px-5 py-20 sm:min-h-[700px] sm:px-8 lg:px-10"
+      >
+        <div class="max-w-3xl text-white">
+          <div
+            class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-white/90 backdrop-blur-md"
+          >
+            <span
+              class="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]"
+            ></span>
+            Your next story starts here
+          </div>
+          <h1
+            class="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-7xl"
+          >
+            The world is wide.
+            <span class="mt-2 block font-serif font-normal italic text-white/75"
+              >Make it yours.</span
+            >
+          </h1>
+          <p class="mt-7 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+            Discover places worth remembering, find experiences that move you, and make every
+            journey your own with Let's Travel.
+          </p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            @if (isAuthenticated()) {
+              <a z-button [routerLink]="accountAction()" class="h-12 gap-2 rounded-xl px-6 text-sm">
+                {{ accountActionLabel() }}
+                <ng-icon name="lucideArrowRight" class="size-4" />
+              </a>
+            } @else {
+              <a z-button routerLink="/auth" class="h-12 gap-2 rounded-xl px-6 text-sm">
+                Join Let's Travel
+                <ng-icon name="lucideArrowRight" class="size-4" />
+              </a>
+            }
+          </div>
+          <div
+            class="mt-14 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/20 pt-6 text-xs text-white/70"
+          >
+            <span class="inline-flex items-center gap-2"
+              ><ng-icon name="lucideGlobe" class="size-4" /> Discover new places</span
+            >
+            <span class="inline-flex items-center gap-2"
+              ><ng-icon name="lucideSparkles" class="size-4" /> Create meaningful moments</span
+            >
+            <span class="inline-flex items-center gap-2"
+              ><ng-icon name="lucideMapPin" class="size-4" /> Explore at your pace</span
+            >
+          </div>
+        </div>
+      </div>
+      <div
+        class="absolute bottom-8 right-8 hidden items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-white/65 lg:flex"
+      >
+        <span class="h-px w-12 bg-white/50"></span>
+        Explore beyond the map
+      </div>
+    </section>
+
+    <section id="destinations" class="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-10 flex flex-col justify-between gap-5 sm:mb-12 sm:flex-row sm:items-end">
+          <div class="max-w-xl">
+            <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              A little inspiration
+            </p>
+            <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Places that stay with you.
+            </h2>
+            <p class="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+              From the Mediterranean shoreline to the quiet of the desert, find a place to begin.
+            </p>
+          </div>
+          <a
+            routerLink="/auth"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-foreground transition hover:gap-3"
+          >
+            Explore with us <ng-icon name="lucideArrowRight" class="size-4" />
+          </a>
+        </div>
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          @for (destination of destinations; track destination.name) {
+            <app-home-destination-card [destination]="destination" />
+          }
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="why-us"
+      class="border-y border-border/60 bg-muted/35 px-5 py-20 sm:px-8 sm:py-24 lg:px-10"
+    >
+      <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <div class="max-w-lg">
+          <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+            A better way to travel
+          </p>
+          <h2 class="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+            More than a destination. It's the whole journey.
+          </h2>
+          <p class="mt-5 text-sm leading-7 text-muted-foreground sm:text-base">
+            Whether you're planning your next escape or sharing places you know by heart, Let's
+            Travel brings discovery and travel planning into one welcoming space.
+          </p>
+          <a z-button routerLink="/auth" class="mt-8 h-11 gap-2 rounded-xl px-5">
+            Be part of the journey <ng-icon name="lucideArrowUpRight" class="size-4" />
+          </a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div
+            class="relative min-h-[220px] overflow-hidden rounded-2xl bg-slate-900 sm:row-span-2"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1000&q=85"
+              alt="Mountain lake surrounded by dramatic peaks"
+              loading="lazy"
+              class="absolute inset-0 h-full w-full object-cover opacity-80"
+            />
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"
+            ></div>
+            <div class="absolute bottom-0 p-6 text-white sm:p-7">
+              <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
+                Find your perspective
+              </p>
+              <h3 class="mt-2 text-2xl font-semibold tracking-tight">Take the scenic route.</h3>
+            </div>
+          </div>
+          <div
+            class="flex min-h-[190px] flex-col justify-between rounded-2xl bg-primary p-6 text-primary-foreground sm:p-7"
+          >
+            <ng-icon name="lucideCompass" class="size-6" />
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-[0.18em] opacity-70">
+                Curiosity first
+              </p>
+              <h3 class="mt-2 text-xl font-semibold">A new view is always close.</h3>
+            </div>
+          </div>
+          <div
+            class="flex min-h-[190px] flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-7"
+          >
+            <ng-icon name="lucideUsers" class="size-6 text-primary" />
+            <div>
+              <p
+                class="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground"
+              >
+                Made for people
+              </p>
+              <h3 class="mt-2 text-xl font-semibold">Travel is better when shared.</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="for-everyone" class="px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+      <div class="mx-auto max-w-7xl">
+        <div class="mx-auto mb-12 max-w-2xl text-center">
+          <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+            One platform, many journeys
+          </p>
+          <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Wherever you're coming from.
+          </h2>
+          <p class="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">
+            A place to explore, contribute and make the most of every trip.
+          </p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          @for (feature of features; track feature.title) {
+            <app-home-feature-card
+              [icon]="feature.icon"
+              [eyebrow]="feature.eyebrow"
+              [title]="feature.title"
+              [description]="feature.description"
+            />
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="px-5 pb-20 sm:px-8 sm:pb-24 lg:px-10">
+      <div
+        class="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-slate-950 px-7 py-12 text-white sm:px-12 sm:py-16 lg:px-16"
+      >
+        <div
+          class="absolute -right-20 -top-36 size-[420px] rounded-full border border-white/10"
+        ></div>
+        <div
+          class="absolute -right-5 -top-20 size-[290px] rounded-full border border-white/10"
+        ></div>
+        <div class="relative flex flex-col justify-between gap-8 md:flex-row md:items-center">
+          <div class="max-w-xl">
+            <p class="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+              Your journey, your way
+            </p>
+            <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Ready to see what's out there?
+            </h2>
+            <p class="mt-4 text-sm leading-6 text-white/65">
+              Create your account and take the first step towards somewhere new.
+            </p>
+          </div>
+          @if (isAuthenticated()) {
+            <a z-button [routerLink]="accountAction()" class="h-12 shrink-0 gap-2 rounded-xl px-6">
+              {{ accountActionLabel() }}
+              <ng-icon name="lucideArrowUpRight" class="size-4" />
+            </a>
+          } @else {
+            <a z-button routerLink="/auth" class="h-12 shrink-0 gap-2 rounded-xl px-6">
+              Join Let's Travel
+              <ng-icon name="lucideArrowUpRight" class="size-4" />
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-border/70 px-5 py-8 sm:px-8 lg:px-10">
+    <div
+      class="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <a routerLink="/" class="flex items-center gap-2.5">
+        <span
+          class="flex size-8 items-center justify-center rounded-lg bg-primary text-[11px] font-bold text-primary-foreground"
+          >LT</span
+        >
+        <span class="text-sm font-semibold tracking-tight">Let's Travel</span>
+      </a>
+      <p class="text-xs text-muted-foreground">Discover more. Go further. Make it yours.</p>
+      <div class="flex items-center gap-5 text-xs font-medium text-muted-foreground">
+        <a href="#destinations" class="transition hover:text-foreground">Destinations</a>
+        <a routerLink="/auth" class="transition hover:text-foreground">Sign in</a>
+      </div>
+    </div>
+  </footer>
+</div>

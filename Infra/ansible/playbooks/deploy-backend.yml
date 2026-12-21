@@ -1,0 +1,24 @@
+- name: Deploy backend services including Media Service
+  hosts: local
+  become: false
+  gather_facts: false
+
+  vars:
+    project_root: "{{ playbook_dir }}/../../.."
+
+  tasks:
+    - name: Check Docker connection
+      community.docker.docker_host_info:
+
+    - name: Deploy and build all backend services
+      community.docker.docker_compose_v2:
+        project_src: "{{ project_root }}/backend"
+        files:
+          - docker-compose.yml
+        env_files:
+          - ../.env
+        state: present
+        build: always
+        pull: missing
+        wait: true
+        wait_timeout: 300

@@ -1,0 +1,61 @@
+services:
+  user:
+    image: letstravel/user
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: user
+        APP_PORT: 8081
+    env_file:
+      - ../.env
+    environment:
+      MEDIA_SERVICE_URL: http://media-service:8083
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+    networks:
+      - travel-internal-network
+
+  travel:
+    image: letstravel/travel
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: travel
+        APP_PORT: 8082
+    env_file:
+      - ../.env
+    environment:
+      MEDIA_SERVICE_URL: http://media-service:8083
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    networks:
+      - travel-internal-network
+
+  media-service:
+    image: letstravel/media-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: media-service
+        APP_PORT: 8083
+    env_file:
+      - ../.env
+    environment:
+      MEDIA_SERVICE_PORT: 8083
+      MEDIA_DB_URL: jdbc:postgresql://postgres:5432/media_db
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_BUCKET: letstravel-media
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+    networks:
+      - travel-internal-network
+
+networks:
+  travel-internal-network:
+    external: true

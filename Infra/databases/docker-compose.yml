@@ -1,0 +1,93 @@
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: travel-plan-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: ${NEO4J_AUTH:?NEO4J_AUTH is required}
+    networks:
+      - travel-internal-network
+    volumes:
+      - neo4j_data:/data
+
+  postgres:
+    image: postgres:17
+    container_name: travel-plan-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: postgres
+      USER_DB_USERNAME: ${USER_DB_USERNAME:?USER_DB_USERNAME is required}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?USER_DB_PASSWORD is required}
+      TRAVEL_DB_USERNAME: ${TRAVEL_DB_USERNAME:?TRAVEL_DB_USERNAME is required}
+      TRAVEL_DB_PASSWORD: ${TRAVEL_DB_PASSWORD:?TRAVEL_DB_PASSWORD is required}
+      BOOKING_DB_USERNAME: ${BOOKING_DB_USERNAME:?BOOKING_DB_USERNAME is required}
+      BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD:?BOOKING_DB_PASSWORD is required}
+      PAYMENT_DB_USERNAME: ${PAYMENT_DB_USERNAME:?PAYMENT_DB_USERNAME is required}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?PAYMENT_DB_PASSWORD is required}
+      MEDIA_DB_USERNAME: ${MEDIA_DB_USERNAME:?MEDIA_DB_USERNAME is required}
+      MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD:?MEDIA_DB_PASSWORD is required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - travel-internal-network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./scripts:/opt/travel-plan/scripts:ro
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: travel-plan-pgadmin
+    restart: unless-stopped
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
+    networks:
+      - travel-internal-network
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  minio:
+    build:
+      context: ./deps-setup/minio
+    image: anlazaar/minio:latest
+    container_name: travel-plan-minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY is required}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY is required}
+    networks:
+      - travel-internal-network
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  neo4j_data:
+  postgres_data:
+  pgadmin_data:
+  minio_data:
+
+networks:
+  travel-internal-network:
+    external: true
