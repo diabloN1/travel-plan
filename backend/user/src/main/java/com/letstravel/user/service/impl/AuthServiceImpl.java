@@ -9,6 +9,7 @@ import com.letstravel.user.dto.RegisterRequest;
 import com.letstravel.user.dto.UserResponse;
 import com.letstravel.user.entity.Role;
 import com.letstravel.user.entity.User;
+import com.letstravel.user.entity.UserStatus;
 import com.letstravel.common.exception.ConflictException;
 import com.letstravel.common.exception.UnauthorizedException;
 import com.letstravel.user.repository.UserRepository;
@@ -54,6 +55,10 @@ public class AuthServiceImpl implements AuthService {
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid credentials");
+        }
+
+        if (user.getStatus() == UserStatus.BANNED) {
+            throw new UnauthorizedException("You are banned contact the administrator");
         }
 
         String accessToken = jwtService.generateAccessToken(user);

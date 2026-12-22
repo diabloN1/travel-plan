@@ -73,23 +73,45 @@
         create: false
       no_log: true
 
-    - name: Ensure the shared Docker network exists
-      community.docker.docker_network:
-        name: travel-internal-network
-        state: present
+    - name: Check whether the shared Podman network exists
+      ansible.builtin.command:
+        argv:
+          - podman
+          - network
+          - exists
+          - travel-internal-network
+      register: podman_network
+      changed_when: false
+      failed_when: podman_network.rc not in [0, 1]
+
+    - name: Create the shared Podman network
+      ansible.builtin.command:
+        argv:
+          - podman
+          - network
+          - create
+          - travel-internal-network
+      when: podman_network.rc == 1
+      changed_when: true
 
     - name: Deploy PostgreSQL, Neo4j, pgAdmin, and MinIO
-      community.docker.docker_compose_v2:
-        project_src: "{{ project_root }}/Infra/databases"
-        files:
+      ansible.builtin.command:
+        argv:
+          - podman
+          - compose
+          - --file
           - docker-compose.yml
-        env_files:
+          - --env-file
           - ../../.env
-        state: present
-        pull: missing
-        build: policy
-        wait: true
-        wait_timeout: 180
+          - up
+          - --detach
+          - --pull
+          - missing
+          - --wait
+          - --wait-timeout
+          - "180"
+        chdir: "{{ project_root }}/Infra/databases"
+      changed_when: true
 
     - name: Wait for MinIO readiness
       ansible.builtin.uri:
@@ -104,7 +126,7 @@
     - name: Reconcile Media Service PostgreSQL role and database
       ansible.builtin.command:
         argv:
-          - docker
+          - podman
           - exec
           - travel-plan-postgres
           - sh

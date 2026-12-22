@@ -2,3 +2,4 @@
 .env
 todo
 **/google-maps.config.ts
+/Infra/ansible/playbooks/**

@@ -2,10 +2,7 @@
 
 ## Setup
 
-first time install ansible collections
-```bash
-ansible-playbook playbooks/install-collections.yml
-```
+Install Ansible, Podman, and a Compose provider supported by Podman (`podman compose version` should succeed). No Docker Compose v2 plugin or Docker API socket is required.
 
 ## Databases
 

@@ -7,18 +7,29 @@
     project_root: "{{ playbook_dir }}/../../.."
 
   tasks:
-    - name: Check Docker connection
-      community.docker.docker_host_info:
+    - name: Check Podman connection
+      ansible.builtin.command:
+        argv:
+          - podman
+          - info
+      changed_when: false
 
     - name: Deploy and build all backend services
-      community.docker.docker_compose_v2:
-        project_src: "{{ project_root }}/backend"
-        files:
+      ansible.builtin.command:
+        argv:
+          - podman
+          - compose
+          - --file
           - docker-compose.yml
-        env_files:
+          - --env-file
           - ../.env
-        state: present
-        build: always
-        pull: missing
-        wait: true
-        wait_timeout: 300
+          - up
+          - --detach
+          - --build
+          - --pull
+          - missing
+          - --wait
+          - --wait-timeout
+          - "300"
+        chdir: "{{ project_root }}/backend"
+      changed_when: true

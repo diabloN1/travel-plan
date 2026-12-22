@@ -9,12 +9,15 @@
 
   tasks:
     - name: Stop and remove infrastructure containers
-      community.docker.docker_compose_v2:
-        project_src: "{{ project_root }}/Infra/databases"
-        files:
-          - docker-compose.yml
-        env_files:
-          - ../../.env
-        state: absent
-        remove_orphans: true
-        remove_volumes: "{{ remove_db_volumes | bool }}"
+      ansible.builtin.command:
+        argv: >-
+          {{
+            [
+              'podman', 'compose',
+              '--file', 'docker-compose.yml',
+              '--env-file', '../../.env',
+              'down', '--remove-orphans'
+            ] + (['--volumes'] if remove_db_volumes | bool else [])
+          }}
+        chdir: "{{ project_root }}/Infra/databases"
+      changed_when: true
