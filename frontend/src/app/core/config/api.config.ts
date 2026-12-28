@@ -14,4 +14,9 @@ export const API = {
     root: '/api/destinations',
     me: '/me',
   },
+
+  travels: {
+    root: '/api/travels',
+    me: '/me',
+  },
 } as const;
