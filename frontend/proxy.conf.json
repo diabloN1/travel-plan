@@ -10,8 +10,14 @@
     "secure": false,
     "changeOrigin": true
   },
-  
+
   "/api/destinations": {
+    "target": "http://localhost:8082",
+    "secure": false,
+    "changeOrigin": true
+  },
+
+  "/api/travels": {
     "target": "http://localhost:8082",
     "secure": false,
     "changeOrigin": true
