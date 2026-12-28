@@ -15,6 +15,12 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class Departure {
+    public enum Status {
+        SCHEDULED,
+        ONGOING,
+        COMPLETED,
+        CANCELED
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -33,8 +39,10 @@ public class Departure {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    private Status status;
+
     private boolean canceled;
-    
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
