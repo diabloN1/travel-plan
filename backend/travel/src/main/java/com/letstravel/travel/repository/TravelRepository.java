@@ -1,10 +1,20 @@
 package com.letstravel.travel.repository;
 
-import java.util.UUID;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import com.letstravel.travel.entity.Travel;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
+
+import java.util.Optional;
+import java.util.UUID;
+
 public interface TravelRepository extends JpaRepository<Travel, UUID> {
+
+    @EntityGraph(attributePaths = {"destinations", "destinations.activities"})
+    Optional<Travel> findWithDestinationsById(UUID id);
+
+    @EntityGraph(attributePaths = "destinations")
+    Page<Travel> findByManagerId(UUID managerId, Pageable pageable);
 }
