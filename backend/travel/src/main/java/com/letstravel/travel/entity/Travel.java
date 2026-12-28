@@ -29,12 +29,7 @@ public class Travel {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(nullable = false)
-    private Integer durationDays;
-
     private Integer maxSeats;
-
-    private String status;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
