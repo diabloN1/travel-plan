@@ -29,7 +29,7 @@ public class TravelController {
     private final TravelService travelService;
 
     @PostMapping
-    @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('TRAVEL_MANAGER')")
     public ResponseEntity<TravelResponse> create(
             @Valid @RequestBody TravelRequest request,
             @AuthenticationPrincipal Jwt jwt) {
@@ -42,7 +42,7 @@ public class TravelController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('TRAVEL_MANAGER')")
     public ResponseEntity<TravelResponse> getById(
             @PathVariable UUID id,
             @AuthenticationPrincipal Jwt jwt) {
@@ -52,7 +52,7 @@ public class TravelController {
     }
 
     @GetMapping("/me")
-    @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('TRAVEL_MANAGER')")
     public ResponseEntity<Page<TravelResponse>> getMyTravels(
             @AuthenticationPrincipal Jwt jwt,
             @PageableDefault(size = 10, sort = "createdAt") Pageable pageable) {
@@ -64,7 +64,7 @@ public class TravelController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('TRAVEL_MANAGER')")
     public ResponseEntity<TravelResponse> update(
             @PathVariable UUID id,
             @Valid @RequestBody TravelRequest request,
@@ -75,7 +75,7 @@ public class TravelController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('TRAVEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('TRAVEL_MANAGER')")
     public ResponseEntity<Void> delete(
             @PathVariable UUID id,
             @AuthenticationPrincipal Jwt jwt) {
