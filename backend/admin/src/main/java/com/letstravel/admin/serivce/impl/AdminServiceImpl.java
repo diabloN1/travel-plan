@@ -27,7 +27,7 @@ public class AdminServiceImpl implements AdminService {
     private final TravelClient travelClient;
 
     @Override
-    public Object getDashboardMetrics() {
+    public DashboardResponse getDashboardMetrics() {
         final List<Managers> managers = userClient.getAllManagers();
         final Integer numberOfManagers = managers.size();
         final Integer activeManagers = (int) managers.stream()

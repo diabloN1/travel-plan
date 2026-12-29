@@ -17,8 +17,8 @@ public class AdminController {
    private final AdminService adminService;
    // Get All MANAGERS
    @GetMapping("/dashboard")
-   public ResponseEntity<Object> getData() {
-       Object dashboardResponse = adminService.getDashboardMetrics();
+   public ResponseEntity<DashboardResponse> getData() {
+       DashboardResponse dashboardResponse = adminService.getDashboardMetrics();
        return ResponseEntity.ok(dashboardResponse);
    }
 }
