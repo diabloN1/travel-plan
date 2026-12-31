@@ -1,0 +1,439 @@
+<app-dashboard-layout
+  appDescription="Manager Workspace"
+  pageTitle="Travel Management"
+  pageDescription="Create and manage your travel offers."
+  [navigation]="navigation"
+  (logout)="logout()"
+>
+  <!-- PAGE INTRO -->
+  <div class="space-y-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Travels</h2>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Manage your travel offers, destinations and seat capacity.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button z-button zType="outline" (click)="refresh()" [disabled]="loading()">
+          <ng-icon name="lucideRefreshCw" class="mr-2" />
+          Refresh
+        </button>
+
+        <button z-button (click)="openCreateDialog()">
+          <ng-icon name="lucidePlus" class="mr-2" />
+          Create travel
+        </button>
+      </div>
+    </div>
+
+    <!-- ERROR -->
+    @if (error()) {
+      <div
+        class="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+      >
+        <span>{{ error() }}</span>
+
+        <button z-button zType="ghost" zSize="sm" (click)="error.set(null)">
+          <ng-icon name="lucideX" />
+        </button>
+      </div>
+    }
+
+    <!-- STATISTICS -->
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <!-- TOTAL TRAVELS -->
+      <div class="rounded-xl border bg-card p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-muted-foreground">Total travels</p>
+
+          <div class="rounded-lg bg-primary/10 p-2 text-primary">
+            <ng-icon name="lucideCompass" class="size-5" />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-3xl font-bold">{{ totalTravels() }}</p>
+          <p class="mt-1 text-xs text-muted-foreground">Travels created by you</p>
+        </div>
+      </div>
+
+      <!-- TOTAL SEATS -->
+      <div class="rounded-xl border bg-card p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-muted-foreground">Total seat capacity</p>
+
+          <div class="rounded-lg bg-blue-500/10 p-2 text-blue-600">
+            <ng-icon name="lucideUsers" class="size-5" />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-3xl font-bold">{{ totalSeats() }}</p>
+          <p class="mt-1 text-xs text-muted-foreground">Capacity on the current page</p>
+        </div>
+      </div>
+
+      <!-- DESTINATIONS -->
+      <div class="rounded-xl border bg-card p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-muted-foreground">My destinations</p>
+
+          <div class="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
+            <ng-icon name="lucideMapPin" class="size-5" />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-3xl font-bold">{{ destinations().length }}</p>
+          <p class="mt-1 text-xs text-muted-foreground">Available destinations</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRAVELS TABLE CARD -->
+    <div class="overflow-hidden rounded-xl border bg-card">
+      <!-- TABLE HEADER -->
+      <div class="flex flex-col justify-between gap-4 border-b p-5 sm:flex-row sm:items-center">
+        <div>
+          <h3 class="font-semibold">Your travels</h3>
+          <p class="mt-1 text-sm text-muted-foreground">
+            A list of all your created travel offers.
+          </p>
+        </div>
+
+        <div class="relative w-full sm:max-w-xs">
+          <ng-icon
+            name="lucideSearch"
+            class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+
+          <input
+            z-input
+            type="search"
+            placeholder="Search travels..."
+            class="pl-9"
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="overflow-x-auto">
+        <table z-table>
+          <thead z-table-header>
+            <tr z-table-row>
+              <th z-table-head>Travel</th>
+              <th z-table-head>Destinations</th>
+              <th z-table-head>Max seats</th>
+              <th z-table-head>Created at</th>
+              <th z-table-head class="text-right">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody z-table-body>
+            @if (loading()) {
+              <tr z-table-row>
+                <td z-table-cell colspan="5" class="h-32 text-center">
+                  <div class="flex items-center justify-center gap-2 text-muted-foreground">
+                    <ng-icon name="lucideLoaderCircle" class="size-5 animate-spin" />
+                    Loading travels...
+                  </div>
+                </td>
+              </tr>
+            } @else if (filteredTravels().length === 0) {
+              <tr z-table-row>
+                <td z-table-cell colspan="5" class="h-48">
+                  <div class="flex flex-col items-center justify-center gap-2 text-center">
+                    <div class="rounded-full bg-muted p-3">
+                      <ng-icon name="lucideCompass" class="size-6 text-muted-foreground" />
+                    </div>
+
+                    <p class="font-medium">
+                      {{ searchQuery() ? 'No travels found' : 'No travels yet' }}
+                    </p>
+
+                    <p class="text-sm text-muted-foreground">
+                      {{
+                        searchQuery()
+                          ? 'Try searching with another title.'
+                          : 'Start by creating your first travel.'
+                      }}
+                    </p>
+
+                    @if (!searchQuery()) {
+                      <button
+                        z-button
+                        zType="outline"
+                        zSize="sm"
+                        class="mt-2"
+                        (click)="openCreateDialog()"
+                      >
+                        <ng-icon name="lucidePlus" class="mr-2" />
+                        Create travel
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              @for (travel of filteredTravels(); track travel.id) {
+                <tr z-table-row>
+                  <!-- TITLE -->
+                  <td z-table-cell>
+                    <div class="min-w-40">
+                      <p class="font-medium">{{ travel.title }}</p>
+
+                      <p class="mt-1 max-w-xs truncate text-xs text-muted-foreground">
+                        {{ travel.description || 'No description' }}
+                      </p>
+                    </div>
+                  </td>
+
+                  <!-- DESTINATIONS -->
+                  <td z-table-cell>
+                    <div class="flex max-w-xs flex-wrap gap-1.5">
+                      @for (destination of travel.destinations.slice(0, 2); track destination.id) {
+                        <span
+                          class="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs"
+                        >
+                          <ng-icon name="lucideMapPin" class="size-3" />
+                          {{ destination.name }}
+                        </span>
+                      }
+
+                      @if (travel.destinations.length > 2) {
+                        <span class="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                          +{{ travel.destinations.length - 2 }}
+                        </span>
+                      }
+
+                      @if (travel.destinations.length === 0) {
+                        <span class="text-xs text-muted-foreground"> No destinations </span>
+                      }
+                    </div>
+                  </td>
+
+                  <!-- SEATS -->
+                  <td z-table-cell>
+                    <div class="flex items-center gap-2">
+                      <ng-icon name="lucideUsers" class="size-4 text-muted-foreground" />
+                      <span class="font-medium">{{ travel.maxSeats }}</span>
+                    </div>
+                  </td>
+
+                  <!-- CREATED AT -->
+                  <td z-table-cell>
+                    <span class="text-sm text-muted-foreground">
+                      {{ travel.createdAt | date: 'mediumDate' }}
+                    </span>
+                  </td>
+
+                  <!-- ACTIONS -->
+                  <td z-table-cell>
+                    <div class="flex justify-end gap-2">
+                      <button
+                        z-button
+                        zType="outline"
+                        zSize="icon"
+                        class="size-8"
+                        aria-label="Edit travel"
+                        (click)="openEditDialog(travel)"
+                      >
+                        <ng-icon name="lucidePencil" />
+                      </button>
+
+                      <button
+                        z-button
+                        zType="outline"
+                        zSize="icon"
+                        class="size-8 text-destructive hover:text-destructive"
+                        aria-label="Delete travel"
+                        (click)="deleteTravel(travel)"
+                      >
+                        <ng-icon name="lucideTrash2" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="flex flex-col justify-between gap-3 border-t p-4 sm:flex-row sm:items-center">
+        <p class="text-sm text-muted-foreground">
+          Page {{ currentPage() }} of {{ totalPages() }}
+          <span class="mx-1">·</span>
+          {{ totalTravels() }} travels
+        </p>
+
+        <div class="flex items-center gap-2">
+          <button
+            z-button
+            zType="outline"
+            zSize="sm"
+            [disabled]="loading() || !pageData() || pageData()!.first"
+            (click)="previousPage()"
+          >
+            <ng-icon name="lucideChevronLeft" class="mr-1" />
+            Previous
+          </button>
+
+          <button
+            z-button
+            zType="outline"
+            zSize="sm"
+            [disabled]="loading() || !pageData() || pageData()!.last"
+            (click)="nextPage()"
+          >
+            Next
+            <ng-icon name="lucideChevronRight" class="ml-1" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE / EDIT DIALOG -->
+  <z-dialog [(zVisible)]="dialogVisible">
+    <z-dialog-header>
+      <z-dialog-title>
+        {{ editingTravel() ? 'Edit travel' : 'Create travel' }}
+      </z-dialog-title>
+
+      <z-dialog-description>
+        {{
+          editingTravel()
+            ? 'Update the information of your travel.'
+            : 'Fill in the information to create a new travel.'
+        }}
+      </z-dialog-description>
+    </z-dialog-header>
+    <form [formGroup]="form" (ngSubmit)="saveTravel()" class="grid gap-5">
+      <!-- TITLE -->
+      <div class="grid gap-2">
+        <label for="travel-title" class="text-sm font-medium"> Travel title </label>
+
+        <input
+          z-input
+          id="travel-title"
+          formControlName="title"
+          placeholder="e.g. Discover Marrakech"
+          maxlength="100"
+        />
+
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <p class="text-xs text-destructive">A title is required (maximum 100 characters).</p>
+        }
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div class="grid gap-2">
+        <label for="travel-description" class="text-sm font-medium"> Description </label>
+
+        <textarea
+          z-textarea
+          id="travel-description"
+          formControlName="description"
+          placeholder="Describe your travel experience..."
+          rows="4"
+          maxlength="1000"
+          class="resize-none"
+        ></textarea>
+
+        <p class="text-xs text-muted-foreground">Maximum 1000 characters.</p>
+      </div>
+      
+      <!-- MAX SEATS -->
+      <div class="grid gap-2">
+        <label for="travel-seats" class="text-sm font-medium"> Maximum seats </label>
+
+        <input
+          z-input
+          id="travel-seats"
+          type="number"
+          formControlName="maxSeats"
+          min="1"
+          max="1000000"
+        />
+
+        @if (form.controls.maxSeats.touched && form.controls.maxSeats.invalid) {
+          <p class="text-xs text-destructive">Maximum seats must be at least 1.</p>
+        }
+      </div>
+
+      <!-- DESTINATIONS -->
+      <div class="grid gap-3">
+        <div>
+          <label class="text-sm font-medium">Destinations</label>
+          <p class="mt-1 text-xs text-muted-foreground">
+            Select the destinations included in this travel.
+          </p>
+        </div>
+
+        <div class="max-h-48 space-y-2 overflow-y-auto rounded-lg border p-3">
+          @if (destinations().length === 0) {
+            <p class="py-3 text-center text-sm text-muted-foreground">
+              No destinations available. Create a destination first.
+            </p>
+          } @else {
+            @for (destination of destinations(); track destination.id) {
+              <label
+                class="flex cursor-pointer items-center gap-3 rounded-md p-2 transition-colors hover:bg-muted"
+              >
+                <input
+                  type="checkbox"
+                  class="size-4 accent-primary"
+                  [checked]="isDestinationSelected(destination.id)"
+                  (change)="toggleDestination(destination.id)"
+                />
+
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium">
+                    {{ destination.name }}
+                  </p>
+                  <p class="text-xs text-muted-foreground">
+                    {{ destination.city }}, {{ destination.country }}
+                  </p>
+                </div>
+
+                <ng-icon name="lucideMapPin" class="size-4 text-muted-foreground" />
+              </label>
+            }
+          }
+        </div>
+
+        <p class="text-xs text-muted-foreground">
+          {{ selectedDestinationIds().length }} destination(s) selected
+        </p>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="flex justify-end gap-2 border-t pt-4">
+        <button
+          type="button"
+          z-button
+          zType="outline"
+          [disabled]="saving()"
+          (click)="dialogVisible.set(false)"
+        >
+          Cancel
+        </button>
+
+        <button type="submit" z-button [disabled]="saving() || form.invalid">
+          @if (saving()) {
+            <ng-icon name="lucideLoaderCircle" class="mr-2 animate-spin" />
+            Saving...
+          } @else {
+            {{ editingTravel() ? 'Save changes' : 'Create travel' }}
+          }
+        </button>
+      </div>
+    </form>
+  </z-dialog>
+</app-dashboard-layout>
