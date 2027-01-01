@@ -11,5 +11,6 @@ public record TravelResponse(
         String description,
         Integer maxSeats,
         LocalDateTime createdAt,
-        List<DestinationResponse> destinations
+        List<DestinationResponse> destinations,
+        List<TransportationResponse> transportations
 ) {}
