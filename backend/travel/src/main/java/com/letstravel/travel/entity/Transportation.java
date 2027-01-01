@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Duration;
 import java.util.UUID;
 
 @Entity
@@ -16,6 +16,7 @@ import java.util.UUID;
 public class Transportation {
 
     public enum TransportationType {
+        WALK,
         BUS,
         TRAIN,
         PLANE,
@@ -30,11 +31,8 @@ public class Transportation {
     @Column(nullable = false)
     private TransportationType type;
 
-    private LocalDateTime departureTime;
-
-    private LocalDateTime arrivalTime;
-
-    private Double price;
+    @Column(nullable = false)
+    Duration duration;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "travel_id", nullable = false)
