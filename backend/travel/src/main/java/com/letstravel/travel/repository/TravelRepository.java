@@ -12,7 +12,13 @@ import java.util.UUID;
 
 public interface TravelRepository extends JpaRepository<Travel, UUID> {
 
-    @EntityGraph(attributePaths = {"destinations", "destinations.activities"})
+    @EntityGraph(attributePaths = {
+            "destinations",
+            "destinations.activities",
+            "transportations",
+            "transportations.fromDestination",
+            "transportations.toDestination"
+    })
     Optional<Travel> findWithDestinationsById(UUID id);
 
     @EntityGraph(attributePaths = "destinations")
