@@ -44,6 +44,16 @@ public class Travel {
     @JoinTable(name = "travel_destinations", joinColumns = @JoinColumn(name = "travel_id"), inverseJoinColumns = @JoinColumn(name = "destination_id"))
     private List<Destination> destinations = new ArrayList<>();
 
+    public void addTransportation(Transportation transportation) {
+        transportations.add(transportation);
+        transportation.setTravel(this);
+    }
+
+    public void removeTransportation(Transportation transportation) {
+        transportations.remove(transportation);
+        transportation.setTravel(null);
+    }
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
