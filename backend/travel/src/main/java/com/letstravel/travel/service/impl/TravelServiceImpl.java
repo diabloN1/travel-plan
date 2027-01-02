@@ -1,9 +1,11 @@
 package com.letstravel.travel.service.impl;
 
 import com.letstravel.common.exception.ForbiddenException;
+import com.letstravel.travel.dto.request.TransportationRequest;
 import com.letstravel.travel.dto.request.TravelRequest;
 import com.letstravel.travel.dto.response.TravelResponse;
 import com.letstravel.travel.entity.Destination;
+import com.letstravel.travel.entity.Transportation;
 import com.letstravel.travel.entity.Travel;
 import com.letstravel.travel.mapper.TravelMapper;
 import com.letstravel.travel.repository.DestinationRepository;
@@ -21,7 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -55,6 +60,12 @@ public class TravelServiceImpl implements TravelService {
         }
 
         travel.setDestinations(destinations);
+
+        updateTransportations(
+                travel,
+                request.transportations(),
+                destinations);
+
         Travel saved = travelRepository.save(travel);
 
         return travelMapper.toResponse(saved);
@@ -64,7 +75,10 @@ public class TravelServiceImpl implements TravelService {
     @Transactional(readOnly = true)
     public TravelResponse getById(UUID id, Jwt jwt) {
 
-        Travel travel = findById(id, jwt);
+        Travel travel = travelRepository.findWithDestinationsById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Travel not found with ID: " + id));
+        
         return travelMapper.toResponse(travel);
     }
 
@@ -91,8 +105,7 @@ public class TravelServiceImpl implements TravelService {
 
         travelMapper.updateEntity(request, travel);
 
-        List<Destination> destinations =
-                destinationRepository.findAllById(request.destinationsIds());
+        List<Destination> destinations = destinationRepository.findAllById(request.destinationsIds());
 
         if (destinations.size() != request.destinationsIds().stream().distinct().count()) {
             throw new EntityNotFoundException("One or more destinations were not found");
@@ -106,6 +119,11 @@ public class TravelServiceImpl implements TravelService {
         }
 
         travel.setDestinations(destinations);
+
+        updateTransportations(
+                travel,
+                request.transportations(),
+                destinations);
 
         return travelMapper.toResponse(travelRepository.save(travel));
     }
@@ -134,6 +152,50 @@ public class TravelServiceImpl implements TravelService {
         if (!currentId.equals(managerId) && !"ADMIN".equals(role)) {
             throw new ForbiddenException(
                     "You do not have appropriate access for given action");
+        }
+    }
+
+    private void updateTransportations(
+            Travel travel,
+            List<TransportationRequest> requests,
+            List<Destination> destinations) {
+
+        // Clear existing 
+        travel.getTransportations().clear();
+
+        if (requests == null || requests.isEmpty()) {
+            return;
+        }
+
+        // Build a map destination by destinationId
+        Map<UUID, Destination> destinationMap = destinations.stream()
+                .collect(Collectors.toMap(
+                        Destination::getId,
+                        Function.identity()));
+
+        for (TransportationRequest request : requests) {
+
+            Destination from = destinationMap.get(request.fromDestinationId());
+            Destination to = destinationMap.get(request.toDestinationId());
+
+            if (from == null || to == null) {
+                throw new IllegalArgumentException(
+                        "Transportation destinations must belong to the travel");
+            }
+
+            if (from.getId().equals(to.getId())) {
+                throw new IllegalArgumentException(
+                        "Departure and arrival destinations must be different");
+            }
+
+            Transportation transportation = new Transportation();
+
+            transportation.setType(request.type());
+            transportation.setDuration(request.duration());
+            transportation.setFromDestination(from);
+            transportation.setToDestination(to);
+
+            travel.addTransportation(transportation);
         }
     }
 }
